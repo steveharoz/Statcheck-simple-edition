@@ -196,9 +196,9 @@ server <- function(input, output) {
         
         # get raw statcheck results
         resultTable = statcheck(statcheck_input)
-        if (is.null(resultTable)) {
+        if (is.null(resultTable) || nrow(resultTable) == 0L) {
             shinyjs::hide("downloadData")
-            return(NULL)
+            validate("No statistical tests found.")
         }
         
         # clean up the columns
