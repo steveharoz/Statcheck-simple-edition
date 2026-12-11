@@ -147,6 +147,18 @@ preprocess_text = function(text) {
   # squared symbol
   text = text %>% str_replace_all(fixed("\u00B2"), fixed("2"))
   
+  # Shift the decimal point to preserve the p-value precision used by statcheck.
+  scientific_p = "(?i)(\\bp\\s*[<=>]\\s*)([0-9]+)e-0*([0-9]{1,3})\\b"
+  text = str_replace_all(text, scientific_p, function(matches) {
+    parts = str_match(matches, scientific_p)
+    coefficient = str_replace(parts[, 3], "^0+(?=[0-9])", "")
+    places = as.integer(parts[, 4])
+    digits = paste0(strrep("0", pmax(0L, places + 1L - nchar(coefficient))), coefficient)
+    point = nchar(digits) - places
+    fraction = ifelse(places == 0L, "0", substring(digits, point + 1L))
+    paste0(parts[, 2], substring(digits, 1L, point), ".", fraction)
+  })
+
   # statcheck has trouble with statistics or p values that are exactly 0 or 1
   text = text %>% 
     str_replace_all("=\\s?0(?!(\\d|(\\.\\d)))", fixed("= 0.0")) %>% # seen this one
