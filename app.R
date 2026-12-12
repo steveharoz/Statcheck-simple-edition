@@ -59,6 +59,7 @@ ui <- fixedPage(
               title = "(Recommended) Extend statcheck to be much more forgiving of deviations from APA style.",
               id="formatting_input", class = "option"
             ),
+            checkboxInput("stripPastedLineNumbers", "Remove pasted line numbers", FALSE),
             # check for small errors
             div(
               checkboxInput("checkSmallErrors", NULL, TRUE, width = '20px'), 
@@ -179,6 +180,21 @@ preprocess_text = function(text) {
   return(text)
 }
 
+remove_pasted_line_numbers = function(text) {
+  lines = str_split(text, "\\r\\n|\\r|\\n")[[1]]
+  nonempty = str_detect(lines, "\\S")
+  parts = str_match(lines[nonempty], "^[ \t]*([0-9]+)[ \t]+([^\\s,;].*)$")
+  numbers = as.numeric(parts[, 2])
+
+  # Require a single consecutive sequence across the nonempty lines.
+  if (length(numbers) < 2L || any(!is.finite(numbers)) || any(diff(numbers) != 1)) {
+    return(text)
+  }
+
+  lines[nonempty] = parts[, 3]
+  paste(lines, collapse = "\n")
+}
+
 # Define server logic required to draw the table
 server <- function(input, output) {
     output$statcheckOutput <- renderTable({ 
@@ -188,6 +204,10 @@ server <- function(input, output) {
         statcheck_fix = input$statCheckFix
         checkSmallErrors = input$checkSmallErrors
         checkOneTailed = input$checkOneTailed
+
+        if (isTRUE(input$stripPastedLineNumbers)) {
+          statcheck_input = remove_pasted_line_numbers(statcheck_input)
+        }
         
         # fix formatting issues if possible
         if (statcheck_fix) {
