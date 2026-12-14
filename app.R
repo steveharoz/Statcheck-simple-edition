@@ -133,6 +133,11 @@ preprocess_text = function(text) {
   # the edge of paragraph can cause issues
   text = paste("", text, "")
   
+  # mathematical italic letters copied from formatted results
+  text = text %>%
+    str_replace_all(fixed("\U0001D439"), "f") %>%
+    str_replace_all(fixed("\U0001D45D"), "p")
+
   # weird spaces
   text = text %>% 
     str_replace_all(fixed(" "), " ") %>%  # half spaces
