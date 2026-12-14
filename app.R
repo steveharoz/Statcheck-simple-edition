@@ -179,6 +179,28 @@ preprocess_text = function(text) {
   return(text)
 }
 
+# statcheck can treat a Kolmogorov-Smirnov D as a chi-squared statistic.
+omit_unchecked_ks = function(results) {
+  if (is.null(results)) {
+    return(NULL)
+  }
+
+  if ("Raw" %in% names(results)) {
+    statistic = results$Statistic
+    raw = results$Raw
+  } else {
+    statistic = results$test_type
+    raw = results$raw
+  }
+
+  misclassified = statistic %in% "Chi2" &
+    str_detect(raw, "^\\s*[dD]\\s*\\(") %in% TRUE
+  if (all(misclassified)) {
+    return(NULL)
+  }
+  results[!misclassified, , drop = FALSE]
+}
+
 # Define server logic required to draw the table
 server <- function(input, output) {
     output$statcheckOutput <- renderTable({ 
@@ -196,6 +218,7 @@ server <- function(input, output) {
         
         # get raw statcheck results
         resultTable = statcheck(statcheck_input)
+        resultTable = omit_unchecked_ks(resultTable)
         if (is.null(resultTable)) {
             shinyjs::hide("downloadData")
             return(NULL)
