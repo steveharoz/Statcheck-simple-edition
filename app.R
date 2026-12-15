@@ -80,7 +80,7 @@ ui <- fixedPage(
            tags$details(
              id = "statcheckHelp",
              tags$summary("Why can p-values differ?"),
-             p("Statcheck recalculates p-values from the reported test statistic and degrees of freedom.",
+             p("Statcheck recalculates p-values from the reported test statistic, using degrees of freedom when required.",
                "It allows for rounding based on the precision of the reported statistic."),
              p("For flagged results, check the degrees of freedom, whether the test was one-tailed,",
                "and whether the p-value was adjusted for multiple comparisons."),
