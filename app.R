@@ -77,6 +77,16 @@ ui <- fixedPage(
 
         # Show the statcheck result table
         column(width = 6, div(
+           tags$details(
+             id = "statcheckHelp",
+             tags$summary("Why can p-values differ?"),
+             p("Statcheck recalculates p-values from the reported test statistic, using degrees of freedom when required.",
+               "It allows for rounding based on the precision of the reported statistic."),
+             p("For flagged results, check the degrees of freedom, whether the test was one-tailed,",
+               "and whether the p-value was adjusted for multiple comparisons."),
+             p(a("How Statcheck compares p-values",
+                 href = "https://cran.r-project.org/web/packages/statcheck/refman/statcheck.html#topic+statcheck"))
+           ),
            tableOutput("statcheckOutput"),
            downloadButton("downloadData", "Download as CSV", style="display:none; float:right"),
            id = "results"
